@@ -21,8 +21,8 @@ CATS = {'UHT No Added Sugar', 'UHT 250', 'Eat Milk', 'Yogurt No Added Sugar',
         'Yogurt Stickpack', 'Yogurt Bites', 'Yogurt Squeeze'}
 NOTE_A = 'Instagram stats from the report numbers in Sheet1.'
 NOTE_B = 'Instagram stats via Apify (updated daily until H+35). Shares and saves are not public on Instagram.'
-NOTE_B_OPEN = 'Instagram stats via Apify (updated daily, no end date for posts from November 2026 onward). Shares and saves are not public on Instagram.'
-OPEN_FROM = 10  # 0-based month (Nov 2026): from here on, posts never go final at H+35
+NOTE_B_OPEN = 'Instagram stats via Apify (updated daily until H+90 for posts from November 2026 onward). Shares and saves are not public on Instagram.'
+OPEN_FROM = 10  # 0-based month (Nov 2026): from here on, posts go final at H+90 instead of H+35
 
 
 def open_ended(d):
@@ -166,7 +166,7 @@ def main(run, sheet_json):
         snaps.sort(key=lambda s: (s.get('h') is None, s.get('h') or 0, s.get('d')))
         u['snapshots'] = snaps
         u['note'] = NOTE_B_OPEN if open_ended(d) else NOTE_B
-        if h is not None and h >= 35 and not open_ended(d):
+        if h is not None and h >= (90 if open_ended(d) else 35):
             u['final'] = True
             out['h35'].append(i)
         gains.append((d.get('kol'), n['views'], n['views'] - (prev or 0)))
